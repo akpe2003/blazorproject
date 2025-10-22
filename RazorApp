@@ -1,0 +1,124 @@
+EventCard.Razor
+@code {
+    [Parameter] public string EventName { get; set; }
+    [Parameter] public DateTime EventDate { get; set; }
+    [Parameter] public string Location { get; set; }
+}
+
+<div class="card">
+    <h3>@EventName</h3>
+    <p><strong>Date:</strong> @EventDate.ToShortDateString()</p>
+    <p><strong>Location:</strong> @Location</p>
+</div>
+Models/Event.cs
+public class Event
+{
+    public string Name { get; set; }
+    public DateTime Date { get; set; }
+    public string Location { get; set; }
+}
+
+@page "/events"
+@using EventEase.Models
+Pages/EventList.razor
+@code {
+    private List<Event> events = new()
+    {
+        new Event { Name = "Tech Summit", Date = DateTime.Today.AddDays(10), Location = "Lagos" },
+        new Event { Name = "Marketing Meetup", Date = DateTime.Today.AddDays(20), Location = "Abuja" }
+    };
+}
+
+@foreach (var evt in events)
+{
+    <EventCard EventName="@evt.Name" EventDate="@evt.Date" Location="@evt.Location" />
+}
+App.Razor
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+    </Found>
+    <NotFound>
+        <p>Sorry, page not found.</p>
+    </NotFound>
+</Router>
+In Pages/Registration.razor and Pages/EventDetails.razor, add:
+@page "/register"
+<h3>Register for Event</h3>
+
+Shared/NavMenue.Razor
+<NavLink href="/events">Events</NavLink>
+<NavLink href="/event-details">Details</NavLink>
+<NavLink href="/register">Register</NavLink>
+
+EventCard.Razor
+@if (string.IsNullOrWhiteSpace(EventName) || EventDate == default || string.IsNullOrWhiteSpace(Location))
+{
+    <p class="text-danger">Invalid event data.</p>
+}
+else
+{
+    <div class="card">
+        <h3>@EventName</h3>
+        <p><strong>Date:</strong> @EventDate.ToShortDateString()</p>
+        <p><strong>Location:</strong> @Location</p>
+    </div>
+}
+Virtualize Large Datasets
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+
+<Virtualize Items="@events" ItemSize="100">
+    <ItemContent>
+        @(evt => <EventCard EventName="@evt.Name" EventDate="@evt.Date" Location="@evt.Location" />)
+    </ItemContent>
+</Virtualize>
+Pages/Register.razor
+@page "/register"
+@using System.ComponentModel.DataAnnotations
+
+<EditForm Model="@registration" OnValidSubmit="HandleSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <InputText @bind-Value="registration.Name" placeholder="Name" />
+    <InputText @bind-Value="registration.Email" placeholder="Email" />
+    <button type="submit">Register</button>
+</EditForm>
+
+@code {
+    private RegistrationModel registration = new();
+
+    private void HandleSubmit()
+    {
+        // Save registration
+    }
+
+    public class RegistrationModel
+    {
+        [Required]
+        public string Name { get; set; }
+
+        [Required, EmailAddress]
+        public string Email { get; set; }
+    }
+}
+
+using scoped services
+public class SessionService
+{
+    public string UserName { get; set; }
+    public bool IsRegistered { get; set; }
+}
+Program.cs
+
+builder.Services.AddScoped<SessionService>();
+
+
+@inject SessionService Session
+
+@if (Session.IsRegistered)
+{
+    <p>Welcome, @Session.UserName!</p>
+}
+Event.cs
+public List<string> Attendees { get; set; } = new();
